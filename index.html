@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Interno</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-flex">
+      <div>
+        <h1>Catálogo Interno</h1>
+        <p class="subtitulo" id="subtitulo-modo">Consulta de medidas e especificações</p>
+      </div>
+      <div class="acoes-topo">
+        <button id="btn-novo" class="btn btn-primario oculto" type="button">+ Novo produto</button>
+        <button id="btn-sair" class="btn btn-secundario oculto" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Painel de Login (só aparece quando a URL tem #admin e não está logado) -->
+    <section id="painel-login" class="card login-box oculto">
+      <h2>Acesso de edição</h2>
+      <p class="texto-suave">Entre com sua conta do Supabase para adicionar ou editar produtos.</p>
+      <form id="form-login" class="form-grid">
+        <label class="campo full">
+          <span>E-mail</span>
+          <input type="email" id="login-email" required autocomplete="email" />
+        </label>
+        <label class="campo full">
+          <span>Senha</span>
+          <input type="password" id="login-senha" required autocomplete="current-password" />
+        </label>
+        <div class="full acoes-form">
+          <button class="btn btn-primario" type="submit">Entrar</button>
+        </div>
+      </form>
+      <p id="login-erro" class="erro"></p>
+    </section>
+
+    <!-- Busca -->
+    <section class="barra-busca">
+      <input
+        type="search"
+        id="busca"
+        placeholder="Buscar por nome do modelo, modelo ou material..."
+        autocomplete="off"
+      />
+    </section>
+
+    <!-- Feedback -->
+    <p id="status" class="status">Carregando produtos...</p>
+
+    <!-- Lista de produtos -->
+    <section id="lista-produtos" class="grid-produtos"></section>
+  </main>
+
+  <!-- Modal de detalhes (visualização pública) -->
+  <dialog id="modal-detalhes" class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="det-nome"></h2>
+        <p id="det-modelo" class="texto-suave"></p>
+      </div>
+      <button id="fechar-detalhes" class="btn-icone" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div id="det-conteudo" class="modal-body"></div>
+  </dialog>
+
+  <!-- Modal de cadastro / edição (modo #admin) -->
+  <dialog id="modal-form" class="modal modal-grande">
+    <div class="modal-header">
+      <h2 id="form-titulo">Novo produto</h2>
+      <button id="fechar-form" class="btn-icone" type="button" aria-label="Fechar">✕</button>
+    </div>
+
+    <form id="form-produto" class="modal-body">
+      <input type="hidden" id="prod-id" />
+
+      <h3>Identificação</h3>
+      <div class="form-grid">
+        <label class="campo">
+          <span>Nome do modelo *</span>
+          <input type="text" id="nome_modelo" required placeholder="Ex: Poltrona Opala" />
+        </label>
+        <label class="campo">
+          <span>Modelo / Categoria</span>
+          <input type="text" id="modelo" placeholder="Ex: Decorativa, Giratória" />
+        </label>
+        <label class="campo">
+          <span>Capacidade (lugares)</span>
+          <input type="number" id="capacidade_lugares" min="1" step="1" />
+        </label>
+      </div>
+
+      <h3>Produto montado (cm)</h3>
+      <div class="form-grid">
+        <label class="campo"><span>Largura</span><input type="number" id="montado_largura" step="0.01" /></label>
+        <label class="campo"><span>Profundidade</span><input type="number" id="montado_profundidade" step="0.01" /></label>
+        <label class="campo"><span>Altura</span><input type="number" id="montado_altura" step="0.01" /></label>
+      </div>
+
+      <h3>Produto embalado (cm)</h3>
+      <div class="form-grid">
+        <label class="campo"><span>Largura</span><input type="number" id="embalado_largura" step="0.01" /></label>
+        <label class="campo"><span>Profundidade</span><input type="number" id="embalado_profundidade" step="0.01" /></label>
+        <label class="campo"><span>Altura</span><input type="number" id="embalado_altura" step="0.01" /></label>
+      </div>
+
+      <h3>Pesos (kg)</h3>
+      <div class="form-grid">
+        <label class="campo"><span>Peso do produto</span><input type="number" id="peso_produto" step="0.01" /></label>
+        <label class="campo"><span>Peso suportado</span><input type="number" id="peso_suportado" step="0.01" /></label>
+      </div>
+
+      <h3>Assento e encosto (cm)</h3>
+      <div class="form-grid">
+        <label class="campo"><span>Assento: largura</span><input type="number" id="assento_largura" step="0.01" /></label>
+        <label class="campo"><span>Assento: profundidade</span><input type="number" id="assento_profundidade" step="0.01" /></label>
+        <label class="campo"><span>Assento: altura</span><input type="number" id="assento_altura" step="0.01" /></label>
+        <label class="campo"><span>Encosto: altura</span><input type="number" id="encosto_altura" step="0.01" /></label>
+        <label class="campo"><span>Altura até o assento</span><input type="number" id="altura_ate_assento" step="0.01" /></label>
+        <label class="campo"><span>Altura apoio de braço</span><input type="number" id="altura_apoio_braco" step="0.01" /></label>
+      </div>
+
+      <h3>Características e observações</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="reclinavel" /> Reclinável</label>
+        <label><input type="checkbox" id="requer_montagem" /> Requer montagem</label>
+        <label><input type="checkbox" id="inclui_manual" /> Inclui manual</label>
+      </div>
+
+      <div class="form-grid">
+        <label class="campo full">
+          <span>Materiais</span>
+          <input type="text" id="materiais" placeholder="Ex: Madeira eucalipto, espuma D23, linho" />
+        </label>
+        <label class="campo full">
+          <span>Observações</span>
+          <textarea id="observacoes" rows="3" placeholder="Ex: Pés vão dentro do assento"></textarea>
+        </label>
+      </div>
+
+      <p id="form-erro" class="erro"></p>
+
+      <div class="acoes-form">
+        <button type="button" id="cancelar-form" class="btn btn-secundario">Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // 1. Troque pelos dados do seu projeto em Supabase > Settings > API
+    const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+    const SUPABASE_ANON_KEY = "SUA-CHAVE-ANON-PUBLICA";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let produtos = [];
+    let sessao = null;
+
+    const el = (id) => document.getElementById(id);
+    const isAdminUrl = () => window.location.hash === "#admin";
+
+    const numVal = (id) => {
+      const v = el(id).value.trim();
+      return v === "" ? null : Number(v);
+    };
+
+    const strVal = (id) => {
+      const v = el(id).value.trim();
+      return v === "" ? null : v;
+    };
+
+    const fmt = (val, sufixo = "") =>
+      val === null || val === undefined || val === "" ? "—" : `${val}${sufixo}`;
+
+    function atualizarInterface() {
+      const adminAtivo = isAdminUrl() && Boolean(sessao);
+
+      el("subtitulo-modo").textContent = adminAtivo
+        ? "Modo edição ativo (#admin)"
+        : "Consulta de medidas e especificações";
+
+      el("painel-login").classList.toggle("oculto", !(isAdminUrl() && !sessao));
+      el("btn-novo").classList.toggle("oculto", !adminAtivo);
+      el("btn-sair").classList.toggle("oculto", !adminAtivo);
+
+      renderizarLista();
+    }
+
+    async function carregarProdutos() {
+      el("status").textContent = "Carregando produtos...";
+      const { data, error } = await db
+        .from("produtos")
+        .select("*")
+        .order("nome_modelo", { ascending: true });
+
+      if (error) {
+        el("status").textContent = "Erro ao carregar: " + error.message;
+        return;
+      }
+
+      produtos = data || [];
+      renderizarLista();
+    }
+
+    function renderizarLista() {
+      const termo = el("busca").value.trim().toLowerCase();
+      const filtrados = produtos.filter((p) => {
+        const alvo = `${p.nome_modelo || ""} ${p.modelo || ""} ${p.materiais || ""}`.toLowerCase();
+        return alvo.includes(termo);
+      });
+
+      el("status").textContent =
+        filtrados.length === 0
+          ? "Nenhum produto encontrado."
+          : `${filtrados.length} produto(s) encontrado(s).`;
+
+      const adminAtivo = isAdminUrl() && Boolean(sessao);
+
+      el("lista-produtos").innerHTML = filtrados
+        .map((p) => {
+          const tags = [
+            p.capacidade_lugares ? `${p.capacidade_lugares} lug.` : null,
+            p.reclinavel ? "Reclinável" : null,
+            p.requer_montagem ? "Requer montagem" : null,
+          ]
+            .filter(Boolean)
+            .map((t) => `<span class="tag">${t}</span>`)
+            .join("");
+
+          const medidasMontado = `${fmt(p.montado_largura)} × ${fmt(p.montado_profundidade)} × ${fmt(p.montado_altura)} cm`;
+
+          return `
+            <article class="card produto-card" data-id="${p.id}">
+              <div class="produto-topo">
+                <h3>${p.nome_modelo}</h3>
+                <span class="texto-suave">${p.modelo || ""}</span>
+              </div>
+              <p class="medida-resumo"><strong>Montado:</strong> ${medidasMontado}</p>
+              <div class="tags">${tags}</div>
+              ${
+                adminAtivo
+                  ? `
+                    <div class="acoes-card">
+                      <button class="btn btn-secundario btn-editar" data-id="${p.id}" type="button">Editar</button>
+                      <button class="btn btn-perigo btn-excluir" data-id="${p.id}" type="button">Excluir</button>
+                    </div>
+                  `
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function abrirDetalhes(id) {
+      const p = produtos.find((item) => item.id === Number(id));
+      if (!p) return;
+
+      el("det-nome").textContent = p.nome_modelo;
+      el("det-modelo").textContent = p.modelo || "Sem categoria";
+
+      el("det-conteudo").innerHTML = `
+        <div class="bloco-detalhe">
+          <h4>Produto montado</h4>
+          <p>${fmt(p.montado_largura)} L × ${fmt(p.montado_profundidade)} P × ${fmt(p.montado_altura)} A (cm)</p>
+        </div>
+        <div class="bloco-detalhe">
+          <h4>Produto embalado</h4>
+          <p>${fmt(p.embalado_largura)} L × ${fmt(p.embalado_profundidade)} P × ${fmt(p.embalado_altura)} A (cm)</p>
+        </div>
+        <div class="bloco-detalhe">
+          <h4>Pesos</h4>
+          <p>Produto: ${fmt(p.peso_produto, " kg")} | Suportado: ${fmt(p.peso_suportado, " kg")}</p>
+        </div>
+        <div class="bloco-detalhe">
+          <h4>Assento e encosto</h4>
+          <p>Assento: ${fmt(p.assento_largura)} L × ${fmt(p.assento_profundidade)} P × ${fmt(p.assento_altura)} A (cm)</p>
+          <p>Encosto: ${fmt(p.encosto_altura, " cm")} | Até o assento: ${fmt(p.altura_ate_assento, " cm")} | Apoio de braço: ${fmt(p.altura_apoio_braco, " cm")}</p>
+        </div>
+        <div class="bloco-detalhe">
+          <h4>Características</h4>
+          <p>Lugares: ${fmt(p.capacidade_lugares)} | Reclinável: ${p.reclinavel ? "Sim" : "Não"} | Montagem: ${p.requer_montagem ? "Sim" : "Não"} | Manual: ${p.inclui_manual ? "Sim" : "Não"}</p>
+          <p>Materiais: ${fmt(p.materiais)}</p>
+          <p>Observações: ${fmt(p.observacoes)}</p>
+        </div>
+      `;
+
+      el("modal-detalhes").showModal();
+    }
+
+    function abrirFormulario(produto = null) {
+      el("form-erro").textContent = "";
+      el("form-produto").reset();
+      el("prod-id").value = produto ? produto.id : "";
+      el("form-titulo").textContent = produto ? "Editar produto" : "Novo produto";
+
+      if (produto) {
+        const campos = [
+          "nome_modelo", "modelo", "capacidade_lugares",
+          "montado_largura", "montado_profundidade", "montado_altura",
+          "embalado_largura", "embalado_profundidade", "embalado_altura",
+          "peso_produto", "peso_suportado",
+          "assento_largura", "assento_profundidade", "assento_altura",
+          "encosto_altura", "altura_ate_assento", "altura_apoio_braco",
+          "materiais", "observacoes",
+        ];
+        campos.forEach((c) => {
+          if (el(c)) el(c).value = produto[c] ?? "";
+        });
+        ["reclinavel", "requer_montagem", "inclui_manual"].forEach((c) => {
+          el(c).checked = Boolean(produto[c]);
+        });
+      }
+
+      el("modal-form").showModal();
+    }
+
+    // Eventos
+    el("busca").addEventListener("input", renderizarLista);
+    window.addEventListener("hashchange", atualizarInterface);
+
+    el("fechar-detalhes").addEventListener("click", () => el("modal-detalhes").close());
+    el("fechar-form").addEventListener("click", () => el("modal-form").close());
+    el("cancelar-form").addEventListener("click", () => el("modal-form").close());
+
+    el("btn-novo").addEventListener("click", () => abrirFormulario(null));
+
+    el("btn-sair").addEventListener("click", async () => {
+      await db.auth.signOut();
+    });
+
+    el("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el("login-erro").textContent = "";
+      const email = el("login-email").value.trim();
+      const password = el("login-senha").value;
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) el("login-erro").textContent = "Falha no login: " + error.message;
+    });
+
+    el("lista-produtos").addEventListener("click", async (e) => {
+      const btnEditar = e.target.closest(".btn-editar");
+      if (btnEditar) {
+        const p = produtos.find((item) => item.id === Number(btnEditar.dataset.id));
+        abrirFormulario(p);
+        return;
+      }
+
+      const btnExcluir = e.target.closest(".btn-excluir");
+      if (btnExcluir) {
+        const id = Number(btnExcluir.dataset.id);
+        if (!confirm("Excluir este produto?")) return;
+        const { error } = await db.from("produtos").delete().eq("id", id);
+        if (error) {
+          alert("Erro ao excluir: " + error.message);
+          return;
+        }
+        await carregarProdutos();
+      }
+
+      const card = e.target.closest(".produto-card");
+      if (card) abrirDetalhes(card.dataset.id);
+    });
+
+    el("form-produto").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el("form-erro").textContent = "";
+
+      const id = el("prod-id").value;
+      const payload = {
+        nome_modelo: el("nome_modelo").value.trim(),
+        modelo: strVal("modelo"),
+        capacidade_lugares: numVal("capacidade_lugares"),
+        montado_largura: numVal("montado_largura"),
+        montado_profundidade: numVal("montado_profundidade"),
+        montado_altura: numVal("montado_altura"),
+        embalado_largura: numVal("embalado_largura"),
+        embalado_profundidade: numVal("embalado_profundidade"),
+        embalado_altura: numVal("embalado_altura"),
+        peso_produto: numVal("peso_produto"),
+        peso_suportado: numVal("peso_suportado"),
+        assento_largura: numVal("assento_largura"),
+        assento_profundidade: numVal("assento_profundidade"),
+        assento_altura: numVal("assento_altura"),
+        encosto_altura: numVal("encosto_altura"),
+        altura_ate_assento: numVal("altura_ate_assento"),
+        altura_apoio_braco: numVal("altura_apoio_braco"),
+        reclinavel: el("reclinavel").checked,
+        requer_montagem: el("requer_montagem").checked,
+        inclui_manual: el("inclui_manual").checked,
+        materiais: strVal("materiais"),
+        observacoes: strVal("observacoes"),
+      };
+
+      const res = id
+        ? await db.from("produtos").update(payload).eq("id", Number(id))
+        : await db.from("produtos").insert(payload);
+
+      if (res.error) {
+        el("form-erro").textContent = "Erro ao salvar: " + res.error.message;
+        return;
+      }
+
+      el("modal-form").close();
+      await carregarProdutos();
+    });
+
+    // Inicialização
+    db.auth.getSession().then(({ data }) => {
+      sessao = data.session;
+      atualizarInterface();
+      carregarProdutos();
+    });
+
+    db.auth.onAuthStateChange((_event, novaSessao) => {
+      sessao = novaSessao;
+      atualizarInterface();
+    });
+  </script>
+</body>
+</html>

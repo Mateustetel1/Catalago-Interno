@@ -1,0 +1,264 @@
+:root {
+  --bg: #f5f5f4;
+  --card: #ffffff;
+  --texto: #1c1917;
+  --suave: #57534e;
+  --borda: #e7e5e4;
+  --primaria: #1c1917;
+  --perigo: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+  line-height: 1.45;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topo {
+  background: var(--card);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 0.95rem;
+  margin: 14px 0 8px;
+  color: var(--suave);
+}
+
+h4 {
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: var(--suave);
+}
+
+.subtitulo, .texto-suave {
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+.acoes-topo, .acoes-card, .acoes-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acoes-form {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.barra-busca {
+  margin-bottom: 12px;
+}
+
+input[type="search"],
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--texto);
+  font: inherit;
+}
+
+.status {
+  font-size: 0.88rem;
+  color: var(--suave);
+  margin-bottom: 12px;
+}
+
+.grid-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.produto-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.produto-card:hover {
+  border-color: #a8a29e;
+}
+
+.produto-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.medida-resumo {
+  font-size: 0.9rem;
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.76rem;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.btn {
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-primario {
+  background: var(--primaria);
+  color: #fff;
+  border-color: var(--primaria);
+}
+
+.btn-secundario {
+  background: var(--card);
+  color: var(--texto);
+}
+
+.btn-perigo {
+  background: #fff;
+  color: var(--perigo);
+  border-color: #fecaca;
+}
+
+.btn-icone {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.login-box {
+  max-width: 420px;
+  margin: 0 auto 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.checks {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.modal {
+  width: min(560px, 94vw);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 0;
+  background: var(--card);
+  color: var(--texto);
+}
+
+.modal-grande {
+  width: min(720px, 94vw);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.modal-body {
+  padding: 16px;
+}
+
+.bloco-detalhe {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.bloco-detalhe:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.erro {
+  color: var(--perigo);
+  font-size: 0.88rem;
+  margin-top: 8px;
+}
+
+.oculto {
+  display: none !important;
+}
