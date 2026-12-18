@@ -1,0 +1,17 @@
+{
+  "name": "Catálogo Interno",
+  "short_name": "Catálogo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f4",
+  "theme_color": "#1c1917",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231c1917'/%3E%3Cpath d='M128 288h256v72H128zM104 192h48v168h-48zM360 192h48v168h-48zM152 144h208v88H152z' fill='%23f5f5f4'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

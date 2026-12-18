@@ -6,6 +6,13 @@
   <title>Catálogo Interno</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="theme-color" content="#1c1917" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c1917'/%3E%3Cpath d='M16 36h32v10H16zM13 24h6v22h-6zM45 24h6v22h-6zM19 18h26v12H19z' fill='%23f5f5f4'/%3E%3C/svg%3E"
+  />
 </head>
 <body>
   <header class="topo">
@@ -463,6 +470,13 @@
       sessao = novaSessao;
       atualizarInterface();
     });
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("SW não registrado:", err);
+    });
+  });
+}
   </script>
 </body>
 </html>
