@@ -25,7 +25,7 @@
     <!-- Painel de Login (só aparece quando a URL tem #admin e não está logado) -->
     <section id="painel-login" class="card login-box oculto">
       <h2>Acesso de edição</h2>
-      <p class="texto-suave">Entre com sua conta do Supabase para adicionar ou editar produtos.</p>
+      <p class="texto-suave">Entre com a conta do escritório no Supabase para adicionar ou editar produtos.</p>
       <form id="form-login" class="form-grid">
         <label class="campo full">
           <span>E-mail</span>
@@ -143,6 +143,10 @@
           <span>Observações</span>
           <textarea id="observacoes" rows="3" placeholder="Ex: Pés vão dentro do assento"></textarea>
         </label>
+        <label class="campo full">
+          <span>URL da foto</span>
+          <input type="url" id="foto_url" placeholder="https://..." />
+        </label>
       </div>
 
       <p id="form-erro" class="erro"></p>
@@ -155,7 +159,7 @@
   </dialog>
 
   <script>
-    // 1. Troque pelos dados do seu projeto em Supabase > Settings > API
+    // 1. Dados do projeto no Supabase (use sempre a publishable/anon key no front-end)
     const SUPABASE_URL = "https://lbbjqqemdmxeudqmtmgy.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_scTI0FIZfd-xwsZQUr3Edg_kuPubflO";
 
@@ -179,6 +183,18 @@
 
     const fmt = (val, sufixo = "") =>
       val === null || val === undefined || val === "" ? "—" : `${val}${sufixo}`;
+
+    const escapeAttr = (val) =>
+      String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    const getSafeUrl = (url) => {
+      const limpa = (url || "").trim();
+      return /^https?:\/\//i.test(limpa) ? limpa : "";
+    };
 
     function atualizarInterface() {
       const adminAtivo = isAdminUrl() && Boolean(sessao);
@@ -232,16 +248,21 @@
             p.requer_montagem ? "Requer montagem" : null,
           ]
             .filter(Boolean)
-            .map((t) => `<span class="tag">${t}</span>`)
+            .map((t) => `<span class="tag">${escapeAttr(t)}</span>`)
             .join("");
 
           const medidasMontado = `${fmt(p.montado_largura)} × ${fmt(p.montado_profundidade)} × ${fmt(p.montado_altura)} cm`;
+          const fotoUrl = getSafeUrl(p.foto_url);
+          const thumbHtml = fotoUrl
+            ? `<img src="${escapeAttr(fotoUrl)}" alt="${escapeAttr(p.nome_modelo)}" class="foto-thumb" loading="lazy" />`
+            : "";
 
           return `
             <article class="card produto-card" data-id="${p.id}">
+              ${thumbHtml}
               <div class="produto-topo">
-                <h3>${p.nome_modelo}</h3>
-                <span class="texto-suave">${p.modelo || ""}</span>
+                <h3>${escapeAttr(p.nome_modelo)}</h3>
+                <span class="texto-suave">${escapeAttr(p.modelo || "")}</span>
               </div>
               <p class="medida-resumo"><strong>Montado:</strong> ${medidasMontado}</p>
               <div class="tags">${tags}</div>
@@ -268,7 +289,17 @@
       el("det-nome").textContent = p.nome_modelo;
       el("det-modelo").textContent = p.modelo || "Sem categoria";
 
+      const fotoUrl = getSafeUrl(p.foto_url);
+      const fotoHtml = fotoUrl
+        ? `
+          <div class="bloco-detalhe">
+            <img src="${escapeAttr(fotoUrl)}" alt="${escapeAttr(p.nome_modelo)}" class="foto-detalhe" />
+          </div>
+        `
+        : "";
+
       el("det-conteudo").innerHTML = `
+        ${fotoHtml}
         <div class="bloco-detalhe">
           <h4>Produto montado</h4>
           <p>${fmt(p.montado_largura)} L × ${fmt(p.montado_profundidade)} P × ${fmt(p.montado_altura)} A (cm)</p>
@@ -289,8 +320,8 @@
         <div class="bloco-detalhe">
           <h4>Características</h4>
           <p>Lugares: ${fmt(p.capacidade_lugares)} | Reclinável: ${p.reclinavel ? "Sim" : "Não"} | Montagem: ${p.requer_montagem ? "Sim" : "Não"} | Manual: ${p.inclui_manual ? "Sim" : "Não"}</p>
-          <p>Materiais: ${fmt(p.materiais)}</p>
-          <p>Observações: ${fmt(p.observacoes)}</p>
+          <p>Materiais: ${escapeAttr(fmt(p.materiais))}</p>
+          <p>Observações: ${escapeAttr(fmt(p.observacoes))}</p>
         </div>
       `;
 
@@ -311,7 +342,7 @@
           "peso_produto", "peso_suportado",
           "assento_largura", "assento_profundidade", "assento_altura",
           "encosto_altura", "altura_ate_assento", "altura_apoio_braco",
-          "materiais", "observacoes",
+          "materiais", "observacoes", "foto_url",
         ];
         campos.forEach((c) => {
           if (el(c)) el(c).value = produto[c] ?? "";
@@ -356,21 +387,22 @@
         return;
       }
 
-        const btnExcluir = e.target.closest(".btn-excluir");
-        if (btnExcluir) {
-          const id = Number(btnExcluir.dataset.id);
-          const produto = produtos.find((item) => item.id === id);
-          const nome = produto ? produto.nome_modelo : "este produto";
-          if (!confirm(`Tem certeza que deseja excluir "${nome}"? Essa ação não pode ser desfeita.`)) {
-            return;
-          }
-          const { error } = await db.from("produtos").delete().eq("id", id);
-          if (error) {
-            alert("Erro ao excluir: " + error.message);
-            return;
-          }
-          await carregarProdutos();
+      const btnExcluir = e.target.closest(".btn-excluir");
+      if (btnExcluir) {
+        const id = Number(btnExcluir.dataset.id);
+        const produto = produtos.find((item) => item.id === id);
+        const nome = produto ? produto.nome_modelo : "este produto";
+        if (!confirm(`Tem certeza que deseja excluir "${nome}"? Essa ação não pode ser desfeita.`)) {
+          return;
         }
+        const { error } = await db.from("produtos").delete().eq("id", id);
+        if (error) {
+          alert("Erro ao excluir: " + error.message);
+          return;
+        }
+        await carregarProdutos();
+        return;
+      }
 
       const card = e.target.closest(".produto-card");
       if (card) abrirDetalhes(card.dataset.id);
@@ -404,6 +436,7 @@
         inclui_manual: el("inclui_manual").checked,
         materiais: strVal("materiais"),
         observacoes: strVal("observacoes"),
+        foto_url: strVal("foto_url"),
       };
 
       const res = id
